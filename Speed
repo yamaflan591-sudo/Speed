@@ -1,0 +1,74 @@
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+
+local frame = script.Parent
+local openBtn = frame.Parent:WaitForChild("OpenButton")
+
+-- Buttons
+local s10 = frame:WaitForChild("Speed10")
+local s50 = frame:WaitForChild("Speed50")
+local s100 = frame:WaitForChild("Speed100")
+local s200 = frame:WaitForChild("Speed200")
+local s500 = frame:WaitForChild("Speed500")
+local resetBtn = frame:WaitForChild("ResetSpeed")
+local closeBtn = frame:WaitForChild("CloseButton")
+local title = frame:WaitForChild("TitleLabel")
+
+-- Set text
+title.Text = "FLAN UI"
+
+-- Make frame draggable
+local UIS = game:GetService("UserInputService")
+local dragging = false
+local dragStart, startPos
+
+frame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = true
+		dragStart = input.Position
+		startPos = frame.Position
+	end
+end)
+
+frame.InputChanged:Connect(function(input)
+	if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+		local delta = input.Position - dragStart
+		frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X,
+								   startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+	end
+end)
+
+UIS.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = false
+	end
+end)
+
+-- Button functions
+local function setSpeed(speed)
+	humanoid.WalkSpeed = speed
+end
+
+s10.MouseButton1Click:Connect(function() setSpeed(10) end)
+s50.MouseButton1Click:Connect(function() setSpeed(50) end)
+s100.MouseButton1Click:Connect(function() setSpeed(100) end)
+s200.MouseButton1Click:Connect(function() setSpeed(200) end)
+s500.MouseButton1Click:Connect(function() setSpeed(500) end)
+resetBtn.MouseButton1Click:Connect(function() setSpeed(16) end)
+
+-- Open / Close animation
+local TweenService = game:GetService("TweenService")
+frame.Visible = false
+
+openBtn.MouseButton1Click:Connect(function()
+	frame.Visible = true
+	local tween = TweenService:Create(frame, TweenInfo.new(0.4), {Position = UDim2.new(0.35,0,0.3,0)})
+	tween:Play()
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+	local tween = TweenService:Create(frame, TweenInfo.new(0.4), {Position = UDim2.new(0.35,0,-0.5,0)})
+	tween:Play()
+	tween.Completed:Connect(function() frame.Visible = false end)
+end)
